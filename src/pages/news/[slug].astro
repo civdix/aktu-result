@@ -60,80 +60,80 @@ const fallbackArticleImage = article.sourceVideoId
   ? `https://i.ytimg.com/vi/${article.sourceVideoId}/hqdefault.jpg` 
   : `${domain}/og-image.png`;
 
-// JSON-LD NewsArticle Structured Data (Optimized for Google News & Top Stories)
-const jsonLd: Record<string, any> = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "NewsArticle",
-      "headline": article.title,
-      "description": article.excerpt,
-      "url": articleUrl,
-      "mainEntityOfPage": articleUrl,
-      "datePublished": article.publishedAt,
-      "dateModified": article.updatedAt || article.publishedAt,
-      "articleSection": article.category,
-      "inLanguage": "en-IN",
-      "isAccessibleForFree": true,
-      "isPartOf": {
-        "@type": ["CreativeWork", "Product"],
-        "name": "AKTU Student Portal",
-        "productID": "CAowjabIDA:openaccess"
-      },
-      "keywords": article.tags.join(', '),
-      "author": {
-        "@type": "Organization",
-        "name": article.author || "AKTU Student News Desk",
-        "url": `${domain}/about`
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "AKTU Student Portal",
-        "url": domain,
-        "logo": {
-          "@type": "ImageObject",
-          "url": `${domain}/images/gemini-svg.webp`,
-          "width": 512,
-          "height": 512
-        },
-        "publishingPrinciples": `${domain}/publication-policies`,
-        "correctionsPolicy": `${domain}/publication-policies#corrections-policy`
-      },
-      "image": [
-        articleImage,
-        fallbackArticleImage,
-        `${domain}/og-image.png`
-      ]
+// JSON-LD NewsArticle Structured Data (top-level array so swg-basic.js merges into NewsArticle instead of mutating a @graph wrapper)
+const jsonLd: Array<Record<string, any>> = [
+  {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "headline": article.title,
+    "description": article.excerpt,
+    "url": articleUrl,
+    "mainEntityOfPage": articleUrl,
+    "datePublished": article.publishedAt,
+    "dateModified": article.updatedAt || article.publishedAt,
+    "articleSection": article.category,
+    "inLanguage": "en-IN",
+    "isAccessibleForFree": true,
+    "isPartOf": {
+      "@type": ["CreativeWork", "Product"],
+      "name": "AKTU Student Portal",
+      "productID": "CAowjabIDA:openaccess"
     },
-    {
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": domain
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "News",
-          "item": `${domain}/news`
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": article.title,
-          "item": articleUrl
-        }
-      ]
-    }
-  ]
-};
+    "keywords": article.tags.join(', '),
+    "author": {
+      "@type": "Organization",
+      "name": article.author || "AKTU Student News Desk",
+      "url": `${domain}/about`
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "AKTU Student Portal",
+      "url": domain,
+      "logo": {
+        "@type": "ImageObject",
+        "url": `${domain}/images/gemini-svg.webp`,
+        "width": 512,
+        "height": 512
+      },
+      "publishingPrinciples": `${domain}/publication-policies`,
+      "correctionsPolicy": `${domain}/publication-policies#corrections-policy`
+    },
+    "image": [
+      articleImage,
+      fallbackArticleImage,
+      `${domain}/og-image.png`
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": domain
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "News",
+        "item": `${domain}/news`
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": article.title,
+        "item": articleUrl
+      }
+    ]
+  }
+];
 
 // Add FAQPage schema if faqs exist
 if (article.faqs && article.faqs.length > 0) {
-  jsonLd["@graph"].push({
+  jsonLd.push({
+    "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": article.faqs.map(faq => ({
       "@type": "Question",
@@ -157,6 +157,7 @@ const renderedHtml = MarkdownService.render(article.content);
   ogType="article"
   ogImage={fallbackArticleImage}
   jsonLd={jsonLd}
+  enableSwg={true}
 >
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 text-left">
     
